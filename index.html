@@ -1105,9 +1105,12 @@ document.getElementById('compressBtn').addEventListener('click', async ()=>{
       await downloadBytes(zipBytes, 'compressed.zip', 'application/zip');
     }
     const pct = Math.round((1 - totalNew/totalOrig) * 100);
+    const suggestion = mode === 'rasterize'
+      ? 'Try a lower quality or a smaller resolution for a bigger reduction.'
+      : 'Try a lower quality, or Rasterize mode for a bigger reduction.';
     const msg = pct > 0
       ? `Done — ${fmtBytes(totalOrig)} → ${fmtBytes(totalNew)} (${pct}% smaller).`
-      : `Done — ${fmtBytes(totalOrig)} → ${fmtBytes(totalNew)}. Try a lower quality, a different resolution, or Rasterize mode for a bigger reduction.`;
+      : `Done — ${fmtBytes(totalOrig)} → ${fmtBytes(totalNew)}. ${suggestion}`;
     setStatus(statusEl, msg, 'ok');
   }catch(e){
     console.error(e);
