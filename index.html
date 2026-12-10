@@ -15,20 +15,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   :root{
-    /* paper & ink: this is a desk for processing documents, not a SaaS dashboard */
-    --paper:#eae4d6;
-    --panel:#fffdf8;
-    --panel-2:#f3eee1;
-    --border:#d9d0bb;
-    --border-strong:#c3b89c;
-    --ink:#20262c;
-    --ink-dim:#716a5a;
-    --accent:#2b4c7e;
-    --accent-hover:#1f3c66;
-    --accent-2:#3f6b45;
-    --stamp:#a6392f;
-    --tan:#b9842c;
-    --radius:6px;
+    /* clean, bright light theme */
+    --paper:#f6f7f9;
+    --panel:#ffffff;
+    --panel-2:#eef1f5;
+    --border:#e3e6ec;
+    --border-strong:#cdd3dd;
+    --ink:#1a1d24;
+    --ink-dim:#667085;
+    --accent:#3366ec;
+    --accent-hover:#2851c4;
+    --accent-2:#1a9c5e;
+    --stamp:#d8414a;
+    --tan:#c98a2b;
+    --radius:8px;
     --font-display:'Source Serif 4', Georgia, 'Times New Roman', serif;
     --font-body:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -99,7 +99,7 @@
   nav.tabs button:hover{color:var(--ink);background:var(--panel-2);}
   nav.tabs button.active{
     color:var(--accent);background:var(--panel);border-inline-start-color:var(--accent);font-weight:600;
-    box-shadow:1px 1px 0 rgba(32,38,44,.05);
+    box-shadow:1px 1px 0 rgba(26,29,36,.05);
   }
   nav.tabs button.active svg{opacity:1;}
 
@@ -110,7 +110,7 @@
   .card{
     background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
     padding:20px 22px;margin-bottom:16px;
-    box-shadow:2px 2px 0 rgba(32,38,44,.045);
+    box-shadow:2px 2px 0 rgba(26,29,36,.045);
   }
   .card h2{margin:0 0 4px;font-family:var(--font-display);font-weight:600;font-size:18px;color:var(--ink);}
   .card .sub{color:var(--ink-dim);font-size:13px;margin:0 0 16px;max-width:64ch;}
@@ -177,7 +177,7 @@
   .btn.secondary{background:var(--panel);border-color:var(--border-strong);color:var(--ink);}
   .btn.secondary:hover{background:var(--panel-2);border-color:var(--ink-dim);}
   .btn.success{background:var(--accent-2);border-color:var(--accent-2);}
-  .btn.success:hover{background:#345a39;border-color:#345a39;}
+  .btn.success:hover{background:#15804c;border-color:#15804c;}
 
   .status{margin-top:14px;font-size:13px;color:var(--ink-dim);display:none;}
   .status.show{display:block;}
