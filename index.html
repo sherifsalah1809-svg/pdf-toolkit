@@ -10,169 +10,232 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f4f5f8;
-    --panel:#ffffff;
-    --panel-2:#f0f2f6;
-    --border:#e1e4eb;
-    --text:#1a1d24;
-    --text-dim:#6b7280;
-    --accent:#3b63e0;
-    --accent-2:#1d9a56;
-    --danger:#d8414a;
-    --warn:#b9790f;
-    --radius:10px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    /* paper & ink: this is a desk for processing documents, not a SaaS dashboard */
+    --paper:#eae4d6;
+    --panel:#fffdf8;
+    --panel-2:#f3eee1;
+    --border:#d9d0bb;
+    --border-strong:#c3b89c;
+    --ink:#20262c;
+    --ink-dim:#716a5a;
+    --accent:#2b4c7e;
+    --accent-hover:#1f3c66;
+    --accent-2:#3f6b45;
+    --stamp:#a6392f;
+    --tan:#b9842c;
+    --radius:6px;
+    --font-display:'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --font-body:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-body);
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);}
   body{min-height:100vh;}
-  .app{max-width:1040px;margin:0 auto;padding:28px 20px 60px;}
-  header.top{display:flex;align-items:center;gap:14px;margin-bottom:22px;}
-  header.top .mark{
-    width:42px;height:42px;border-radius:12px;
-    background:linear-gradient(135deg,var(--accent),#8e6bff);
-    display:flex;align-items:center;justify-content:center;
-    font-weight:700;font-size:18px;color:#fff;flex-shrink:0;
+  ::selection{background:var(--accent);color:#fff;}
+
+  .app{max-width:1180px;margin:0 auto;padding:24px 20px 50px;}
+
+  header.top{
+    display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;padding-bottom:16px;
+    border-bottom:1px solid var(--border-strong);
   }
-  header.top h1{font-size:20px;margin:0;}
-  header.top p{margin:2px 0 0;color:var(--text-dim);font-size:13px;}
+  header.top .mark{
+    width:40px;height:40px;border-radius:5px;flex-shrink:0;margin-top:2px;
+    background:var(--panel);border:1.5px solid var(--accent);
+    display:flex;align-items:center;justify-content:center;color:var(--accent);
+  }
+  header.top .mark svg{width:21px;height:21px;}
+  header.top .titles{flex:1;min-width:0;}
+  header.top h1{
+    font-family:var(--font-display);font-weight:600;font-size:23px;margin:0;letter-spacing:-.2px;color:var(--ink);
+  }
+  header.top p{margin:3px 0 0;color:var(--ink-dim);font-size:13px;max-width:62ch;}
   header.top .spacer{flex:1;}
   .icon-toggle{
-    background:var(--panel);border:1px solid var(--border);color:var(--text-dim);
-    padding:8px 12px;border-radius:8px;font-size:12.5px;cursor:pointer;white-space:nowrap;
+    font-family:var(--font-body);
+    background:var(--panel);border:1px solid var(--border-strong);color:var(--ink-dim);
+    padding:7px 12px;border-radius:var(--radius);font-size:12.5px;cursor:pointer;white-space:nowrap;
+    flex-shrink:0;transition:background .15s,color .15s,border-color .15s;
   }
+  .icon-toggle:hover{border-color:var(--accent);color:var(--ink);}
   .icon-toggle.active{background:var(--accent);color:#fff;border-color:var(--accent);}
 
-  .author-row{
-    display:flex;align-items:center;gap:8px;margin-bottom:20px;flex-wrap:wrap;
-    background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
-    padding:10px 14px;font-size:13px;color:var(--text-dim);
+  /* ---- layout: a left index-rail (like folder tabs) + the working sheet ---- */
+  .layout{display:flex;align-items:flex-start;gap:22px;}
+  aside.rail{
+    flex:0 0 194px;position:sticky;top:20px;
   }
-  .author-row input{
-    background:var(--panel-2);border:1px solid var(--border);color:var(--text);
-    border-radius:6px;padding:6px 10px;font-size:13px;flex:0 1 220px;
-  }
-  .author-row .note{margin-inline-start:auto;color:var(--text-dim);font-size:12px;}
+  main.content{flex:1;min-width:0;}
 
-  nav.tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;}
-  nav.tabs button{
-    background:var(--panel);border:1px solid var(--border);color:var(--text-dim);
-    padding:10px 16px;border-radius:999px;font-size:13.5px;cursor:pointer;
-    transition:all .15s ease;
+  .author-row{
+    display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap;
+    border-bottom:1px solid var(--border);
+    padding:0 0 12px;font-size:12.5px;color:var(--ink-dim);
   }
-  nav.tabs button:hover{color:var(--text);border-color:#c7ccd6;}
-  nav.tabs button.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .author-row span:first-child{flex-shrink:0;}
+  .author-row input{
+    font-family:var(--font-body);
+    background:var(--panel-2);border:1px solid var(--border-strong);color:var(--ink);
+    border-radius:4px;padding:6px 9px;font-size:13px;flex:0 1 200px;
+  }
+  .author-row input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+  .author-row .note{margin-inline-start:auto;color:var(--ink-dim);font-size:11.5px;}
+
+  nav.tabs{display:flex;flex-direction:column;gap:2px;}
+  nav.tabs button{
+    display:flex;align-items:center;gap:10px;text-align:start;
+    font-family:var(--font-body);
+    background:transparent;border:none;border-inline-start:2.5px solid transparent;color:var(--ink-dim);
+    padding:9px 10px;border-radius:0;font-size:13.5px;cursor:pointer;width:100%;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  nav.tabs button svg{flex-shrink:0;width:17px;height:17px;opacity:.8;}
+  nav.tabs button:hover{color:var(--ink);background:var(--panel-2);}
+  nav.tabs button.active{
+    color:var(--accent);background:var(--panel);border-inline-start-color:var(--accent);font-weight:600;
+    box-shadow:1px 1px 0 rgba(32,38,44,.05);
+  }
+  nav.tabs button.active svg{opacity:1;}
 
   section.panel{display:none;}
-  section.panel.active{display:block;animation:fade .2s ease;}
-  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+  section.panel.active{display:block;animation:fade .18s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(3px);}to{opacity:1;transform:translateY(0);}}
 
   .card{
     background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
-    padding:20px;margin-bottom:18px;
-    box-shadow:0 1px 2px rgba(20,22,30,.04);
+    padding:20px 22px;margin-bottom:16px;
+    box-shadow:2px 2px 0 rgba(32,38,44,.045);
   }
-  .card h2{margin:0 0 4px;font-size:16px;}
-  .card .sub{color:var(--text-dim);font-size:13px;margin:0 0 16px;}
+  .card h2{margin:0 0 4px;font-family:var(--font-display);font-weight:600;font-size:18px;color:var(--ink);}
+  .card .sub{color:var(--ink-dim);font-size:13px;margin:0 0 16px;max-width:64ch;}
   .card .badge-exp{
-    display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
-    color:var(--warn);background:rgba(185,121,15,.12);border:1px solid rgba(185,121,15,.3);
-    border-radius:5px;padding:2px 7px;margin-inline-start:8px;vertical-align:middle;
+    display:inline-block;font-family:var(--font-body);font-size:10px;font-weight:700;letter-spacing:.04em;
+    color:var(--stamp);background:var(--panel);border:1.5px double var(--stamp);
+    border-radius:3px;padding:2px 7px;margin-inline-start:9px;vertical-align:middle;
+    transform:rotate(-3deg);
   }
 
   .dropzone{
-    border:1.5px dashed var(--border);border-radius:var(--radius);
-    padding:26px;text-align:center;cursor:pointer;color:var(--text-dim);
+    border:1.5px dashed var(--border-strong);border-radius:var(--radius);
+    padding:22px;text-align:center;cursor:pointer;color:var(--ink-dim);background:var(--panel-2);
     font-size:13.5px;transition:border-color .15s, background .15s;
+    display:flex;flex-direction:column;align-items:center;gap:8px;
   }
-  .dropzone:hover, .dropzone.drag{border-color:var(--accent);background:rgba(59,99,224,.05);}
-  .dropzone strong{color:var(--text);}
+  .dropzone svg{width:22px;height:22px;color:var(--ink-dim);opacity:.7;}
+  .dropzone:hover, .dropzone.drag{border-color:var(--accent);background:#eaf0fa;}
+  .dropzone:hover svg, .dropzone.drag svg{color:var(--accent);opacity:1;}
+  .dropzone strong{color:var(--ink);}
   .dropzone input{display:none;}
 
-  ul.filelist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  ul.filelist{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;}
   ul.filelist li{
-    display:flex;align-items:center;gap:8px;background:var(--panel-2);
-    border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;
+    display:flex;align-items:center;gap:8px;background:transparent;
+    border-bottom:1px solid var(--border);padding:8px 2px;font-size:13px;
     cursor:grab;
   }
+  ul.filelist li:first-child{border-top:1px solid var(--border);}
   ul.filelist li.sortable-ghost{opacity:.4;}
   ul.filelist li .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  ul.filelist li .size{color:var(--text-dim);font-size:11.5px;flex-shrink:0;}
+  ul.filelist li .size{color:var(--ink-dim);font-size:11.5px;flex-shrink:0;font-variant-numeric:tabular-nums;}
   ul.filelist li .badge{
-    color:var(--accent);font-size:11px;background:rgba(59,99,224,.08);border-radius:5px;padding:2px 6px;flex-shrink:0;
+    color:var(--accent);font-size:11px;background:#e4ecf9;border-radius:4px;padding:2px 6px;flex-shrink:0;
   }
   ul.filelist li button{
-    background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:4px;
+    background:none;border:none;color:var(--ink-dim);cursor:pointer;font-size:14px;padding:2px 6px;border-radius:4px;
   }
-  ul.filelist li button:hover{color:var(--text);background:var(--border);}
+  ul.filelist li button:hover{color:var(--stamp);background:var(--panel-2);}
 
   .row{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;}
-  .field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text-dim);min-width:160px;}
+  .field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ink-dim);min-width:160px;}
   .field select, .field input[type=text], .field input[type=number], .field input[type=password]{
-    background:var(--panel-2);border:1px solid var(--border);color:var(--text);
-    border-radius:7px;padding:8px 10px;font-size:13.5px;
+    font-family:var(--font-body);
+    background:var(--panel-2);border:1px solid var(--border-strong);color:var(--ink);
+    border-radius:4px;padding:8px 10px;font-size:13.5px;
   }
+  .field select:focus-visible, .field input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
   .field input[type=range]{accent-color:var(--accent);}
-  .field.checkline{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--text);}
+  .field.checkline{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:var(--ink);}
   .radio-group{display:flex;gap:16px;flex-wrap:wrap;}
-  .radio-group label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text);cursor:pointer;}
+  .radio-group label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer;}
 
   .btn{
-    appearance:none;border:none;border-radius:8px;padding:10px 18px;font-size:13.5px;font-weight:600;
-    cursor:pointer;color:#fff;background:var(--accent);margin-top:16px;margin-inline-end:8px;transition:filter .15s;
+    appearance:none;border:1.5px solid var(--accent);border-radius:4px;padding:9px 17px;
+    font-family:var(--font-body);font-size:13.5px;font-weight:600;
+    cursor:pointer;color:#fff;background:var(--accent);margin-top:16px;margin-inline-end:8px;
+    transition:background .12s,transform .05s;
   }
-  .btn:hover{filter:brightness(1.08);}
-  .btn:disabled{opacity:.5;cursor:not-allowed;}
-  .btn.secondary{background:var(--panel-2);border:1px solid var(--border);color:var(--text);}
-  .btn.success{background:var(--accent-2);}
+  .btn:hover{background:var(--accent-hover);border-color:var(--accent-hover);}
+  .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn.secondary{background:var(--panel);border-color:var(--border-strong);color:var(--ink);}
+  .btn.secondary:hover{background:var(--panel-2);border-color:var(--ink-dim);}
+  .btn.success{background:var(--accent-2);border-color:var(--accent-2);}
+  .btn.success:hover{background:#345a39;border-color:#345a39;}
 
-  .status{margin-top:14px;font-size:13px;color:var(--text-dim);display:none;}
+  .status{margin-top:14px;font-size:13px;color:var(--ink-dim);display:none;}
   .status.show{display:block;}
-  .status.err{color:var(--danger);}
+  .status.err{color:var(--stamp);}
   .status.ok{color:var(--accent-2);}
 
   .progress-wrap{margin-top:12px;display:none;}
   .progress-wrap.show{display:block;}
-  .progress-bar{height:7px;background:var(--panel-2);border-radius:99px;overflow:hidden;border:1px solid var(--border);}
+  .progress-bar{height:6px;background:var(--panel-2);border-radius:99px;overflow:hidden;border:1px solid var(--border);}
   .progress-bar > div{height:100%;width:0%;background:var(--accent);transition:width .2s ease;}
-  .progress-label{font-size:11.5px;color:var(--text-dim);margin-top:5px;}
+  .progress-label{font-size:11.5px;color:var(--ink-dim);margin-top:5px;}
 
   textarea.output{
-    width:100%;min-height:220px;background:var(--panel-2);border:1px solid var(--border);
-    color:var(--text);border-radius:8px;padding:12px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    width:100%;min-height:220px;background:var(--panel-2);border:1px solid var(--border-strong);
+    color:var(--ink);border-radius:4px;padding:12px;font-size:12.5px;font-family:var(--font-mono);
     resize:vertical;margin-top:12px;
   }
-  .hint{font-size:11.5px;color:var(--text-dim);margin-top:8px;line-height:1.5;}
+  .hint{font-size:11.5px;color:var(--ink-dim);margin-top:8px;line-height:1.55;}
 
   .thumb-grid{
     display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:16px;
   }
   .thumb-card{
-    background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:8px;
+    background:var(--panel-2);border:1px solid var(--border);border-radius:5px;padding:8px;
     text-align:center;cursor:grab;position:relative;
   }
   .thumb-card.sortable-ghost{opacity:.35;}
   .thumb-card.deleted{opacity:.35;}
   .thumb-card .thumb-img-wrap{
     width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;overflow:hidden;
-    background:#fff;border:1px solid var(--border);border-radius:6px;margin-bottom:6px;
+    background:#fff;border:1px solid var(--border);border-radius:3px;margin-bottom:6px;
   }
   .thumb-card img{max-width:100%;max-height:100%;transition:transform .15s;}
-  .thumb-card .plabel{font-size:11px;color:var(--text-dim);margin-bottom:6px;}
+  .thumb-card .plabel{font-size:11px;color:var(--ink-dim);margin-bottom:6px;font-variant-numeric:tabular-nums;}
   .thumb-card .actions{display:flex;gap:4px;justify-content:center;}
   .thumb-card .actions button{
-    flex:1;background:var(--panel);border:1px solid var(--border);border-radius:5px;
-    font-size:12px;padding:4px 2px;cursor:pointer;color:var(--text);
+    flex:1;font-family:var(--font-body);background:var(--panel);border:1px solid var(--border-strong);border-radius:4px;
+    font-size:12px;padding:4px 2px;cursor:pointer;color:var(--ink);
   }
   .thumb-card .actions button:hover{background:var(--border);}
   .thumb-card .del-tag{
-    position:absolute;top:4px;right:4px;background:var(--danger);color:#fff;font-size:9.5px;
+    position:absolute;top:4px;right:4px;background:var(--stamp);color:#fff;font-size:9.5px;
     border-radius:4px;padding:1px 5px;
   }
 
-  footer{margin-top:30px;text-align:center;color:var(--text-dim);font-size:11.5px;}
+  footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--border);text-align:center;color:var(--ink-dim);font-size:11.5px;}
+
+  /* ---- responsive: rail becomes a horizontal strip ---- */
+  @media (max-width:860px){
+    .layout{flex-direction:column;gap:14px;}
+    aside.rail{position:static;width:100%;flex:none;}
+    nav.tabs{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:2px;}
+    nav.tabs button{
+      flex-direction:column;gap:4px;width:auto;flex-shrink:0;text-align:center;
+      border-inline-start:none;border-bottom:2.5px solid transparent;padding:8px 12px;font-size:11.5px;
+    }
+    nav.tabs button.active{border-bottom-color:var(--accent);box-shadow:none;}
+  }
 
   html[dir="rtl"] .thumb-card{text-align:center;}
   html[dir="rtl"] body{direction:rtl;}
@@ -182,8 +245,14 @@
 <div class="app">
 
   <header class="top">
-    <div class="mark">PDF</div>
-    <div>
+    <div class="mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2.5h8l4 4V20a1.2 1.2 0 0 1-1.2 1.2H6.2A1.2 1.2 0 0 1 5 20V3.7A1.2 1.2 0 0 1 6.2 2.5Z"/>
+        <path d="M14 2.5V7h4"/>
+        <path d="M8.3 12.2h7.4M8.3 15.4h7.4M8.3 9h3.4"/>
+      </svg>
+    </div>
+    <div class="titles">
       <h1>PDF Toolkit</h1>
       <p>Merge, split, organize, compress, convert, protect, watermark and OCR — all in your browser.</p>
     </div>
@@ -191,21 +260,47 @@
     <button class="icon-toggle" id="rtlToggle" title="Switch the layout direction">EN ⇄ AR layout</button>
   </header>
 
+  <div class="layout">
+    <aside class="rail">
+      <nav class="tabs">
+        <button data-tab="merge" class="active">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="9" height="12" rx="1"/><rect x="7" y="5" width="9" height="12" rx="1" fill="var(--panel)"/></svg>
+          <span>Merge &amp; Split</span>
+        </button>
+        <button data-tab="organize">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="10" y="2" width="6" height="6" rx="1"/><rect x="2" y="10" width="6" height="6" rx="1"/><rect x="10" y="10" width="6" height="6" rx="1"/></svg>
+          <span>Organize Pages</span>
+        </button>
+        <button data-tab="compress">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v5M9 2 6.5 4.5M9 2l2.5 2.5M9 16v-5M9 16l-2.5-2.5M9 16l2.5-2.5"/></svg>
+          <span>Compress</span>
+        </button>
+        <button data-tab="images">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="14" height="12" rx="1.2"/><circle cx="6.3" cy="7" r="1.1"/><path d="m3 13.5 4-4 3 3 2.5-2.8L16 13"/></svg>
+          <span>Images ⇄ PDF</span>
+        </button>
+        <button data-tab="ocr">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h8M3 7.5h8M3 11h5"/><circle cx="12.3" cy="12.3" r="2.6"/><path d="m15.4 15.4 1.6 1.6"/></svg>
+          <span>Extract Text (OCR)</span>
+        </button>
+        <button data-tab="protect">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="11" height="8" rx="1.2"/><path d="M6 8V5.5a3 3 0 0 1 6 0V8"/></svg>
+          <span>Protect &amp; Unlock</span>
+        </button>
+        <button data-tab="watermark">
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6.3"/><path d="m6.3 9 1.9 1.9 3.5-4.2"/></svg>
+          <span>Watermark &amp; Numbers</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="content">
+
   <div class="author-row">
     <span>Document author metadata:</span>
     <input type="text" id="authorName" value="Sherif Salah">
     <span class="note">Nothing is uploaded — all processing happens locally in this tab.</span>
   </div>
-
-  <nav class="tabs">
-    <button data-tab="merge" class="active">Merge &amp; Split</button>
-    <button data-tab="organize">Organize Pages</button>
-    <button data-tab="compress">Compress</button>
-    <button data-tab="images">Images ⇄ PDF</button>
-    <button data-tab="ocr">Extract Text (OCR)</button>
-    <button data-tab="protect">Protect &amp; Unlock</button>
-    <button data-tab="watermark">Watermark &amp; Numbers</button>
-  </nav>
 
   <!-- ===================== MERGE & SPLIT ===================== -->
   <section class="panel active" id="panel-merge">
@@ -213,6 +308,7 @@
       <h2>Merge PDFs</h2>
       <p class="sub">Combine two or more PDFs into one file. Drag to reorder.</p>
       <div class="dropzone" id="mergeDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose files</strong> or drag PDFs here
         <input type="file" id="mergeInput" accept="application/pdf" multiple>
       </div>
@@ -225,6 +321,7 @@
       <h2>Split a PDF</h2>
       <p class="sub">Break one PDF into several files.</p>
       <div class="dropzone" id="splitDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose a file</strong> or drag a PDF here
         <input type="file" id="splitInput" accept="application/pdf">
       </div>
@@ -261,6 +358,7 @@
       <h2>Organize Pages</h2>
       <p class="sub">Load a PDF, then drag to reorder, rotate, or delete pages before saving a new file.</p>
       <div class="dropzone" id="organizeDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose a file</strong> or drag a PDF here
         <input type="file" id="organizeInput" accept="application/pdf">
       </div>
@@ -283,6 +381,7 @@
       <h2>Compress PDF</h2>
       <p class="sub">Shrink file size. Choose a mode depending on whether you can trade away selectable text.</p>
       <div class="dropzone" id="compressDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose files</strong> or drag PDFs here (multiple allowed)
         <input type="file" id="compressInput" accept="application/pdf" multiple>
       </div>
@@ -326,6 +425,7 @@
       <h2>Convert Images to PDF</h2>
       <p class="sub">Combine JPG, PNG, WEBP, GIF or BMP images into a single PDF, one image per page. Drag to reorder.</p>
       <div class="dropzone" id="imagesDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose images</strong> or drag them here
         <input type="file" id="imagesInput" accept="image/*" multiple>
       </div>
@@ -349,6 +449,7 @@
       <h2>Convert PDF to Images</h2>
       <p class="sub">Export each page of a PDF as a separate image file.</p>
       <div class="dropzone" id="pdf2imgDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose a file</strong> or drag a PDF here
         <input type="file" id="pdf2imgInput" accept="application/pdf">
       </div>
@@ -386,6 +487,7 @@
       <h2>Extract Text from Scanned Documents</h2>
       <p class="sub">Runs optical character recognition on scanned PDFs or photos of documents, entirely in your browser.</p>
       <div class="dropzone" id="ocrDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose files</strong> or drag scanned PDFs / images here
         <input type="file" id="ocrInput" accept="application/pdf,image/*" multiple>
       </div>
@@ -431,6 +533,7 @@
       <h2>Add a Password <span class="badge-exp">Experimental</span></h2>
       <p class="sub">Encrypts the PDF with a standard 40-bit RC4 password (compatible with most readers). The result is verified in your browser before download; if verification fails you'll see an error instead of a broken file.</p>
       <div class="dropzone" id="protectDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose a file</strong> or drag a PDF here
         <input type="file" id="protectInput" accept="application/pdf">
       </div>
@@ -449,6 +552,7 @@
       <h2>Remove Password / Unlock</h2>
       <p class="sub">Rebuilds a password-protected PDF without the password. Pages are flattened to images in the process (same trade-off as Compress → Rasterize).</p>
       <div class="dropzone" id="unlockDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose a file</strong> or drag a PDF here
         <input type="file" id="unlockInput" accept="application/pdf">
       </div>
@@ -474,6 +578,7 @@
       <h2>Watermark &amp; Page Numbers</h2>
       <p class="sub">Add a text watermark and/or page numbers to every page. Latin characters only (standard font).</p>
       <div class="dropzone" id="watermarkDrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M12 4l-3.5 3.5M12 4l3.5 3.5"/><path d="M5 15.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2.5"/></svg>
         <strong>Click to choose a file</strong> or drag a PDF here
         <input type="file" id="watermarkInput" accept="application/pdf">
       </div>
@@ -537,6 +642,9 @@
   </section>
 
   <footer>Everything runs locally in your browser. No files are uploaded to any server.</footer>
+
+    </main>
+  </div>
 </div>
 
 <script>
