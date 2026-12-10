@@ -40,7 +40,7 @@
 
   header.top{
     display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;padding-bottom:16px;
-    border-bottom:1px solid var(--border-strong);
+    border-bottom:1px solid var(--border-strong);flex-wrap:wrap;
   }
   header.top .mark{
     width:40px;height:40px;border-radius:5px;flex-shrink:0;margin-top:2px;
@@ -62,6 +62,29 @@
   }
   .icon-toggle:hover{border-color:var(--accent);color:var(--ink);}
   .icon-toggle.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+  .lang-switch{
+    display:flex;gap:2px;background:var(--panel);border:1px solid var(--border);
+    border-radius:999px;padding:3px;flex-shrink:0;
+  }
+  .lang-opt{
+    appearance:none;border:none;background:transparent;color:var(--ink-dim);
+    font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;
+    transition:background .15s,color .15s;
+  }
+  .lang-opt .flag{font-size:15px;line-height:1;}
+  .lang-opt:hover{color:var(--ink);}
+  .lang-opt.active{background:var(--panel-2);color:var(--accent);}
+
+  .user-chip{
+    display:flex;align-items:center;gap:9px;flex-shrink:0;padding-inline-start:2px;
+  }
+  .user-chip .user-photo{
+    width:34px;height:34px;border-radius:50%;object-fit:cover;
+    border:1.5px solid var(--border-strong);flex-shrink:0;
+  }
+  .user-chip .user-name{font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;}
 
   /* ---- layout: a left index-rail (like folder tabs) + the working sheet ---- */
   .layout{display:flex;align-items:flex-start;gap:22px;}
@@ -254,7 +277,14 @@
       <p>Merge, split, organize, compress, convert, protect, watermark and OCR — all in your browser.</p>
     </div>
     <div class="spacer"></div>
-    <button class="icon-toggle" id="rtlToggle" title="Switch the layout direction">EN ⇄ AR layout</button>
+    <div class="lang-switch" id="langSwitch" title="Switch the layout direction">
+      <button class="lang-opt active" data-lang="en" id="langEnBtn"><span class="flag">🇬🇧</span>EN</button>
+      <button class="lang-opt" data-lang="ar" id="langArBtn"><span class="flag">🇸🇦</span>AR</button>
+    </div>
+    <div class="user-chip">
+      <img class="user-photo" alt="Sherif Salah" src="data:image/jpeg;base64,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">
+      <span class="user-name">Sherif Salah</span>
+    </div>
   </header>
 
   <div class="layout">
@@ -716,18 +746,17 @@ function setStatus(el, msg, kind){
   el.className = 'status show' + (kind ? ' ' + kind : '');
 }
 
-// ---------- RTL toggle ----------
-const rtlToggleBtn = document.getElementById('rtlToggle');
+// ---------- Language / RTL toggle ----------
+const langEnBtn = document.getElementById('langEnBtn');
+const langArBtn = document.getElementById('langArBtn');
 function applyRtl(on){
   document.documentElement.dir = on ? 'rtl' : 'ltr';
-  rtlToggleBtn.classList.toggle('active', !!on);
+  langEnBtn.classList.toggle('active', !on);
+  langArBtn.classList.toggle('active', !!on);
 }
 applyRtl(!!settings.rtl);
-rtlToggleBtn.addEventListener('click', ()=>{
-  const next = document.documentElement.dir !== 'rtl';
-  applyRtl(next);
-  saveSetting('rtl', next);
-});
+langEnBtn.addEventListener('click', ()=>{ applyRtl(false); saveSetting('rtl', false); });
+langArBtn.addEventListener('click', ()=>{ applyRtl(true); saveSetting('rtl', true); });
 
 // ---------- Restore persisted field values ----------
 window.addEventListener('DOMContentLoaded', ()=>{
